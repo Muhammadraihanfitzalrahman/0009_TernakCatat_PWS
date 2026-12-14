@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel
+# Salinan kode Kotlin asli TernakCatat, hanya untuk acuan di laptop
+referensi/
