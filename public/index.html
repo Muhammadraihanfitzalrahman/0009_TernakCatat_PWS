@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asisten TernakCatat</title>
+  <meta name="description" content="Tanya data ternak, pakan, dan keuangan peternakan Anda.">
+  <link rel="icon" href="/logo.webp">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Login dan daftar -->
+  <main id="halaman-masuk" class="masuk" hidden>
+    <form id="form-masuk" class="kartu-masuk" novalidate>
+      <img src="/logo.webp" alt="" width="72" height="72">
+      <h1>TernakCatat</h1>
+      <p id="keterangan-masuk">Masuk untuk bertanya tentang ternak Anda.</p>
+      <label id="baris-nama" hidden>Nama lengkap
+        <input name="nama" autocomplete="name" maxlength="100">
+      </label>
+      <label>Email
+        <input name="email" type="email" autocomplete="email" required>
+      </label>
+      <label>Kata sandi
+        <input name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="galat-masuk" class="galat" role="alert"></p>
+      <button id="tombol-masuk" class="tombol" type="submit">Masuk</button>
+      <button id="ganti-mode" class="tautan" type="button">Belum punya akun? Daftar</button>
+      <a class="tautan" href="/api-docs">Dokumentasi API</a>
+    </form>
+  </main>
+
+  <!-- Chatbot -->
+  <div id="halaman-chat" class="chat" hidden>
+    <aside class="panel">
+      <div class="merek">
+        <img src="/logo.webp" alt="" width="44" height="44">
+        <div><strong id="nama-peternakan"></strong><span id="nama-user"></span></div>
+      </div>
+      <dl id="ringkasan" class="ringkasan" aria-label="Ringkasan peternakan"></dl>
+      <nav class="aksi">
+        <a href="/api-docs">Dokumentasi API</a>
+        <button id="hapus-riwayat" type="button">Hapus riwayat chat</button>
+        <button id="keluar" type="button">Keluar</button>
+      </nav>
+    </aside>
+
+    <main class="percakapan">
+      <h1 class="khusus-pembaca">Asisten TernakCatat</h1>
+      <div id="pesan" class="pesan" role="log" aria-live="polite" tabindex="0"></div>
+      <div id="saran" class="saran" aria-label="Contoh pertanyaan"></div>
+      <form id="form-chat" class="kirim">
+        <label class="khusus-pembaca" for="isi">Pertanyaan</label>
+        <input id="isi" maxlength="500" autocomplete="off" placeholder="Tanya tentang ternak atau pakan">
+        <button class="tombol" type="submit">Kirim</button>
+      </form>
+    </main>
+  </div>
+
+  <noscript>Halaman ini membutuhkan JavaScript.</noscript>
+  <script src="/app.js"></script>
+</body>
+</html>
