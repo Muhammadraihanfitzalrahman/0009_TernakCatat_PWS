@@ -6,10 +6,10 @@ REST API pencatatan peternakan (ternak, pakan, produksi, penjualan) lengkap deng
 
 | Tautan | Alamat |
 |---|---|
-| Aplikasi (Vercel) | _diisi setelah deploy_ |
-| Swagger UI | _diisi setelah deploy_, path `/api-docs` |
-| ERD (Google Docs) | _diisi_ |
-| Use Case Diagram (Google Docs) | _diisi_ |
+| Aplikasi (Vercel) | https://0009-ternak-catat-pws.vercel.app |
+| Swagger UI | https://0009-ternak-catat-pws.vercel.app/api-docs |
+| ERD (Google Docs) | https://docs.google.com/document/d/15w7GZM28czf0LPNCuIxjCVmbOxDYQz6HrEtzcHUJIUk/edit?usp=sharing |
+| Use Case Diagram (Google Docs) | https://docs.google.com/document/d/15w7GZM28czf0LPNCuIxjCVmbOxDYQz6HrEtzcHUJIUk/edit?usp=sharing |
 
 ## Fitur
 
@@ -85,83 +85,15 @@ tests/          tes otomatis
 
 ## ERD
 
-```mermaid
-erDiagram
-  tbl_user ||--o{ tbl_ternak : mencatat
-  tbl_user ||--o{ tbl_pakan : mencatat
-  tbl_user ||--o{ tbl_produksi : mencatat
-  tbl_user ||--o{ tbl_penjualan : mencatat
-  tbl_user ||--o{ tbl_refresh_token : memiliki
-  tbl_user ||--o{ tbl_chat : memiliki
-  tbl_ternak ||--o{ tbl_produksi : menghasilkan
-  tbl_ternak ||--o{ tbl_penjualan : dijual
-  tbl_ternak ||--o{ tbl_ternak_pakan : ""
-  tbl_pakan ||--o{ tbl_ternak_pakan : ""
-  tbl_user { int id PK
-    string nama
-    string email UK
-    string password
-    string namaPeternakan
-    enum role }
-  tbl_ternak { int id PK
-    string kode UK
-    string jenis
-    int umurBulan
-    double beratKg
-    string statusKesehatan
-    int userId FK }
-  tbl_pakan { int id PK
-    string namaPakan
-    string jenisPakan
-    double stokKg
-    double hargaPerKg
-    date tanggal
-    int userId FK }
-  tbl_produksi { int id PK
-    string jenisProduk
-    double jumlah
-    string satuan
-    date tanggal
-    string keterangan
-    int ternakId FK
-    int userId FK }
-  tbl_penjualan { int id PK
-    string itemDijual
-    double jumlahItem
-    double totalHarga
-    string pembeli
-    date tanggal
-    int ternakId FK
-    int userId FK }
-  tbl_ternak_pakan { int ternakId FK
-    int pakanId FK }
-  tbl_refresh_token { int id PK
-    string tokenHash UK
-    datetime expiresAt
-    int userId FK }
-  tbl_chat { int id PK
-    enum pengirim
-    text pesan
-    int userId FK }
-```
+![ERD TernakCatat](docs/diagram/erd.png)
+
+`tbl_ternak_pakan` adalah tabel penghubung untuk relasi many-to-many antara ternak dan pakan.
 
 ## Use Case
 
-```mermaid
-flowchart LR
-  U([User / Petugas]) --> A[Register, login, logout]
-  U --> B[Kelola profil]
-  U --> C[Kelola dan cari ternak]
-  U --> D[Kelola dan cari pakan]
-  U --> E[Lihat ringkasan]
-  U --> F[Bertanya ke chatbot]
-  G([Admin / Pemilik]) -->|semua akses User| U
-  G --> H[Kelola dan cari produksi]
-  G --> I[Kelola dan cari penjualan]
-  G --> J[Kelola dan cari akun]
-  G --> K[Lihat laporan keuangan]
-  G --> L[Hapus semua data]
-```
+![Use Case TernakCatat](docs/diagram/use-case.png)
+
+Admin mewarisi semua akses User.
 
 ## Deploy ke Vercel dengan Supabase
 
@@ -171,6 +103,8 @@ flowchart LR
 4. Import repository GitHub ke Vercel. Tidak perlu mengubah pengaturan build.
 5. Isi Environment Variables di Vercel: `POSTGRES_URL`, `JWT_SECRET`, `JWT_EXPIRES`, `REFRESH_EXPIRES_DAYS`, dan jika dipakai `GEMINI_API_KEY`.
 6. Deploy, lalu buka `/` dan `/api-docs`.
+
+Tabel hanya dibuat saat `npm run seed` atau saat aplikasi berjalan di komputer lokal, tidak di Vercel. `vercel.json` menempatkan server di Dublin (`dub1`) agar dekat dengan database Supabase di Irlandia; sesuaikan jika region database berbeda.
 
 ## Pengujian
 
@@ -182,9 +116,18 @@ $env:TEST_POSTGRES_URL = 'postgres://postgres:PASSWORD@localhost:5432/ternak_tes
 
 ## Progress mingguan
 
-### Minggu 1 (27 Desember 2026)
+### Minggu 1 (14–20 Desember 2026)
 
-- Merancang database dari entitas aplikasi TernakCatat dan menambahkan relasi antar tabel.
-- Membuat autentikasi, role, dan lima fitur CRUDS.
-- Membuat laporan keuangan, Swagger, chatbot, dan tampilannya.
-- Menulis tes otomatis.
+- Inisialisasi konfigurasi proyek, gitignore, `.env.example`, dan dependensi di `package.json`.
+- Menambahkan utilitas aplikasi, konfigurasi server, dan koneksi database PostgreSQL.
+- Membuat model Sequelize (`User`, `Ternak`, `Pakan`, `Produksi`, `Penjualan`, `RefreshToken`, `Chat`) beserta relasi dan skrip seed data contoh.
+- Menambahkan middleware penanganan error, autentikasi JWT, otorisasi role, validasi input, dan rate limiter.
+- Membuat aturan validasi input serta layanan autentikasi JWT dan refresh token.
+
+### Minggu 2 (21–27 Desember 2026)
+
+- Membuat layanan laporan keuangan, ringkasan peternakan, dan seluruh controller CRUDS.
+- Mendefinisikan rute API Express serta dokumentasi OpenAPI dan Swagger UI.
+- Membuat diagram ERD dan Use Case serta memperbarui tautan Google Docs.
+- Membuat layanan chatbot lokal, integrasi Gemini AI dengan fallback lokal, controller chatbot, dan tampilan antarmuka web.
+- Menambahkan titik masuk aplikasi, menulis pengujian otomatis, optimasi deploy Vercel dengan Supabase, dan memperbarui README.
